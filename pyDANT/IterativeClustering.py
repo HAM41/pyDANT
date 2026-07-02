@@ -126,7 +126,7 @@ def computeWaveformSimilarityMatrix(user_settings, waveforms, channel_locations,
 
             temp = corrcoef2(waveform_this[idx_units,:].T, waveform_this.T)
             temp[np.isnan(temp)] = 0
-            temp = np.atanh(temp)
+            temp = np.atanh(np.clip(temp, -1 + 1e-7, 1 - 1e-7))  # Fisher-z guard: r>=1 -> inf/nan
             
             waveform_similarity_matrix_this[idx_units,:] = temp
         
@@ -182,7 +182,7 @@ def computeAllSimilarityMatrix(user_settings, waveforms, feature_names):
     if 'ISI' in feature_names:
         ISI_similarity_matrix = np.corrcoef(isi)
         ISI_similarity_matrix[np.isnan(ISI_similarity_matrix)] = 0
-        ISI_similarity_matrix = np.atanh(ISI_similarity_matrix)
+        ISI_similarity_matrix = np.atanh(np.clip(ISI_similarity_matrix, -1 + 1e-7, 1 - 1e-7))  # Fisher-z guard
         ISI_similarity_matrix = 0.5 * (ISI_similarity_matrix + ISI_similarity_matrix.T) # make it symmetric
         np.fill_diagonal(ISI_similarity_matrix, np.inf)
         ISI_similarity_matrix[ISI_similarity_matrix > max_similarity] = max_similarity
@@ -191,7 +191,7 @@ def computeAllSimilarityMatrix(user_settings, waveforms, feature_names):
     if 'AutoCorr' in feature_names:
         AutoCorr_similarity_matrix = np.corrcoef(auto_corr)
         AutoCorr_similarity_matrix[np.isnan(AutoCorr_similarity_matrix)] = 0
-        AutoCorr_similarity_matrix = np.atanh(AutoCorr_similarity_matrix)
+        AutoCorr_similarity_matrix = np.atanh(np.clip(AutoCorr_similarity_matrix, -1 + 1e-7, 1 - 1e-7))  # Fisher-z guard
         AutoCorr_similarity_matrix = 0.5 * (AutoCorr_similarity_matrix + AutoCorr_similarity_matrix.T) # make it symmetric
         np.fill_diagonal(AutoCorr_similarity_matrix, np.inf)
         AutoCorr_similarity_matrix[AutoCorr_similarity_matrix > max_similarity] = max_similarity
@@ -200,7 +200,7 @@ def computeAllSimilarityMatrix(user_settings, waveforms, feature_names):
     if 'PETH' in feature_names:
         PETH_similarity_matrix = np.corrcoef(peth)
         PETH_similarity_matrix[np.isnan(PETH_similarity_matrix)] = 0
-        PETH_similarity_matrix = np.atanh(PETH_similarity_matrix)
+        PETH_similarity_matrix = np.atanh(np.clip(PETH_similarity_matrix, -1 + 1e-7, 1 - 1e-7))  # Fisher-z guard
         PETH_similarity_matrix = 0.5 * (PETH_similarity_matrix + PETH_similarity_matrix.T) # make it symmetric
         np.fill_diagonal(PETH_similarity_matrix, np.inf)
         PETH_similarity_matrix[PETH_similarity_matrix > max_similarity] = max_similarity

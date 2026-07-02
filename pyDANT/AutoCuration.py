@@ -131,8 +131,14 @@ def autoCuration(user_settings):
     for k in sorted(idx_remove, reverse=True):
         idx_cluster_hdbscan[idx_cluster_hdbscan >= k] -= 1
 
-    assert len(np.unique(idx_cluster_hdbscan)) == np.max(idx_cluster_hdbscan)+1
-    n_cluster = np.max(idx_cluster_hdbscan)
+    # Singleton-cluster removal above renumbers survivors contiguously, so
+    # n_cluster must be recomputed from the relabeled array before the
+    # contiguity check. Handles the normal case (a -1 unclustered label is
+    # present) and split-half input (every unit forms a 2-unit self-cluster,
+    # so no -1 appears). (MaxCells fix.)
+    non_neg = idx_cluster_hdbscan[idx_cluster_hdbscan != -1]
+    n_cluster = int(np.max(idx_cluster_hdbscan)) if non_neg.size else 0
+    assert np.array_equal(np.unique(non_neg), np.arange(1, n_cluster+1))
 
     # Update hdbscan matrix
     hdbscan_matrix = np.zeros_like(similarity_matrix, dtype=bool)
